@@ -1,0 +1,5 @@
+[sncli]
+cfg_sn_username = <simplenote-email>
+cfg_sn_password = <app-password-or-account-password>
+# Optional: use a trusted local secret command instead of cfg_sn_password.
+# cfg_sn_password_eval = <trusted-local-secret-command>

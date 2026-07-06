@@ -10,8 +10,8 @@ Use the `sncli` command-line client to work with Simplenote notes. Prefer existi
 
 ## Availability
 
-1. Check whether `sncli` is available with `command -v sncli`.
-2. If it is unavailable inside this repository, install the package in the active Python environment with `python -m pip install -e .`.
+1. Prefer `sncli --help` for availability checks; do not launch bare `sncli` unless the user explicitly asks for the terminal GUI.
+2. If `sncli` is unavailable, tell the user to install the CLI manually with `python -m pip install sncli` or, from this repository, `python -m pip install -e .`. Do not install packages unless the user explicitly asked for setup.
 3. If credentials are missing, explain the supported configuration paths without printing or storing secrets in logs.
 
 ## Authentication and Cache
@@ -28,9 +28,11 @@ Use the `sncli` command-line client to work with Simplenote notes. Prefer existi
 
 ```ini
 [sncli]
-cfg_sn_username = user@example.com
-cfg_sn_password = app-password-or-account-password
+cfg_sn_username = <simplenote-email>
+cfg_sn_password = <app-password-or-account-password>
 ```
+
+See `SECURITY.md` and `PRIVACY.md` before exposing note content to an agent.
 
 - `cfg_sn_password_eval` can be used instead of a plaintext password when the local environment has a secret command such as `gpg`.
 
@@ -55,8 +57,7 @@ On Windows, use PowerShell syntax for environment variables and paths:
 
 ```powershell
 $env:SNCLIRC = "$env:USERPROFILE\.snclirc"
-$env:SN_USERNAME = "user@example.com"
-$env:SN_PASSWORD = "app-password-or-account-password"
+# Set SN_USERNAME and SN_PASSWORD yourself when you intentionally use environment credentials.
 where.exe sncli
 sncli --help
 ```
