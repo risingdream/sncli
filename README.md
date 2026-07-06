@@ -52,6 +52,10 @@ marketplace files.
   - `claude plugin marketplace add . --scope user`
   - `claude plugin install sncli@sncli-local --scope user`
 
+On Windows, install with `py -m pip install -e .` or `py -m pip install sncli`.
+The Python console entry point creates a `sncli.exe` shim on `PATH`; no separate
+native Windows binary is required for the plugin workflow.
+
 See `docs/plugins.rst` for authentication, local cache, sync, and
 non-interactive note update workflows.
 

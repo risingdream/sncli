@@ -23,6 +23,7 @@ Use the `sncli` command-line client to work with Simplenote notes. Prefer existi
 - The selected config file must exist.
 - Credentials can be set in the selected config file. `SN_USERNAME` and `SN_PASSWORD` are used as defaults when the config file omits the matching values.
 - The usual local cache is under `$HOME/.sncli/`.
+- On Windows, the default config and cache paths are `%USERPROFILE%\.snclirc` and `%USERPROFILE%\.sncli`.
 - A minimal config file is:
 
 ```ini
@@ -50,6 +51,16 @@ Search cached notes:
 sncli -n list "query"
 ```
 
+On Windows, use PowerShell syntax for environment variables and paths:
+
+```powershell
+$env:SNCLIRC = "$env:USERPROFILE\.snclirc"
+$env:SN_USERNAME = "user@example.com"
+$env:SN_PASSWORD = "app-password-or-account-password"
+where.exe sncli
+sncli --help
+```
+
 View one note after confirming its key from `list`:
 
 ```bash
@@ -63,6 +74,17 @@ printf '%s\n' "# Title" "" "Body text" | sncli create -
 sncli sync
 sncli -n list "Title"
 sncli -k <key-from-list> tag add tag1 tag2
+sncli sync
+```
+
+PowerShell equivalent for note creation:
+
+```powershell
+@"
+# Title
+
+Body text
+"@ | sncli create -
 sncli sync
 ```
 

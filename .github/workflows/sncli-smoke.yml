@@ -1,0 +1,40 @@
+name: sncli smoke
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  windows-console-script:
+    name: Windows console script and plugin metadata
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install sncli
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install -e .
+
+      - name: Verify Windows console script
+        shell: pwsh
+        run: |
+          where.exe sncli
+          sncli --help
+
+      - name: Validate plugin JSON files
+        shell: pwsh
+        run: |
+          python -m json.tool .agents/plugins/marketplace.json | Out-Null
+          python -m json.tool .claude-plugin/marketplace.json | Out-Null
+          python -m json.tool plugins/sncli/.codex-plugin/plugin.json | Out-Null
+          python -m json.tool plugins/sncli/.claude-plugin/plugin.json | Out-Null

@@ -49,6 +49,41 @@ you want Claude Code to declare or install the plugin only for a project or
 local checkout. After installation, restart Claude Code or open a new session
 so plugin skills and commands are refreshed.
 
+Windows Installation
+********************
+
+``sncli`` is distributed as a Python command-line package. On Windows, installing
+the package creates a ``sncli.exe`` console-script shim on ``PATH``; the plugin
+does not require a separate native Windows binary.
+
+From PowerShell:
+
+.. code-block:: powershell
+
+  py -3.12 -m venv .venv
+  .\.venv\Scripts\Activate.ps1
+  python -m pip install --upgrade pip
+  python -m pip install -e .
+  sncli --help
+  where.exe sncli
+
+For a released package instead of a checkout, use:
+
+.. code-block:: powershell
+
+  py -m pip install sncli
+  sncli --help
+
+Codex and Claude Code marketplace installation commands are the same from the
+repository root:
+
+.. code-block:: powershell
+
+  codex plugin marketplace add .
+  codex plugin add sncli@personal
+  claude plugin marketplace add . --scope user
+  claude plugin install sncli@sncli-local --scope user
+
 Configuration
 *************
 
@@ -72,6 +107,19 @@ A minimal ``~/.snclirc`` looks like this:
   [sncli]
   cfg_sn_username = user@example.com
   cfg_sn_password = app-password-or-account-password
+
+On Windows, the default config and cache paths are:
+
+- ``%USERPROFILE%\.snclirc``
+- ``%USERPROFILE%\.sncli``
+
+PowerShell environment variables can be set for the current session:
+
+.. code-block:: powershell
+
+  $env:SNCLIRC = "$env:USERPROFILE\.snclirc"
+  $env:SN_USERNAME = "user@example.com"
+  $env:SN_PASSWORD = "app-password-or-account-password"
 
 If you do not want a plaintext password in the config file, use
 ``cfg_sn_password_eval`` with a local secret command such as ``gpg``. Protect any
@@ -113,6 +161,16 @@ the note content, modify it, and use an ``EDITOR`` replacement:
 
 Always confirm note keys from ``sncli list`` output instead of guessing them.
 
+PowerShell can also pipe note content into ``sncli create -``:
+
+.. code-block:: powershell
+
+  @"
+  # Title
+
+  Body text
+  "@ | sncli create -
+
 Validation
 **********
 
@@ -135,3 +193,6 @@ Limitations
 - Simplenote network sync still requires valid credentials and network access.
 - Bare ``sncli`` starts the terminal GUI. Agent workflows should use explicit
   subcommands unless the user asks for the GUI.
+- Windows support relies on Python's generated ``sncli.exe`` console script.
+  A standalone PyInstaller-style executable is a separate release artifact and
+  is not required for Codex or Claude Code plugin installation.
