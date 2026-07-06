@@ -1,405 +1,211 @@
-sncli
-=====
+# sncli Agent Plugin
 
-Simplenote Command Line Interface
 [![Documentation Status](https://readthedocs.org/projects/sncli/badge/?version=latest)](https://sncli.readthedocs.io/en/latest/?badge=latest)
 
-sncli is a Python application that gives you access to your Simplenote account
-via the command line. You can access your notes via a customizable console GUI
-that implements vi-like keybinds or via a simple command line interface that
-you can script.
+This repository packages the existing `sncli` Simplenote command-line client as
+a local agent plugin for Codex and Claude Code.
 
-Notes can be viewed/created/edited in *both an* **online** *and* **offline**
-*mode*. All changes are saved to a local cache on disk and automatically
-sync'ed when sncli is brought online.
+The plugin layer does not replace `sncli`, change the Simplenote protocol, or
+store credentials. It adds agent-facing metadata and workflow instructions so an
+installed agent can safely search, create, update, tag, and sync Simplenote
+notes through the normal `sncli` CLI.
 
-**Pull requests are welcome!**
+## What Is Included
 
-Check your OS distribution for installation packages.
-
-### Requirements
-
-* [Python 3](http://python.org)
-* [pip](https://pip.pypa.io/en/stable/)
-* A love for the command line!
-
-### Installation
-
-* Via pip (latest release):
-  - `pip3 install sncli`
-* Manually:
-  - Clone this repository to your hard disk: `git clone https://github.com/insanum/sncli.git`
-  - Pipenv:
-    - Install the requirements `pipenv install`
-    - Run with `pipenv run sncli`
-  - or more manual:
-    - `python setup.py install`
-  - or with Docker (see the wiki for [Docker usage tips](https://github.com/insanum/sncli/wiki/Tips-and-Tricks#docker-usage-tips))
-    - docker build . -t sncli
-    - docker run --rm -it -v /tmp:/tmp -v "$HOME/.sncli/:/root/.sncli/" -v "$HOME/.snclirc:/root/.snclirc" sncli
-
-### Agent plugin distribution
-
-This repository includes a local agent plugin bundle under `plugins/sncli/` for
-Codex and Claude Code. The bundle keeps the existing `sncli` CLI as the runtime
-entry point and adds agent metadata, a shared skill, and installation
-marketplace files.
-
-* Codex:
-  - `codex plugin marketplace add .`
-  - `codex plugin add sncli@personal`
-* Claude Code:
-  - `claude plugin marketplace add . --scope user`
-  - `claude plugin install sncli@sncli-local --scope user`
-
-On Windows, install with `py -m pip install -e .` or `py -m pip install sncli`.
-The Python console entry point creates a `sncli.exe` shim on `PATH`; no separate
-native Windows binary is required for the plugin workflow.
-
-See `docs/plugins.rst` for authentication, local cache, sync, and
-non-interactive note update workflows.
-
-
-### Features
-
-* Console GUI
-  - full two-way sync with Simplenote performed dynamically in the background
-  - all actions logged and easily reviewed
-  - list note titles (configurable format w/ title, date, flags, tags, keys, etc)
-  - sort notes by date, alpha by title, tags, pinned on top
-  - search for notes using a Google style search pattern or Regular Expression
-  - view note contents and meta data
-  - view and restore previous versions of notes
-  - pipe note contents to external command
-  - create and edit notes (using your editor)
-  - edit note tags
-  - trash/untrash notes
-  - pin/unpin notes
-  - flag notes as markdown or not
-  - vi-like keybinds (fully configurable)
-  - Colors! (fully configurable)
-* Command Line (scripting)
-  - force a full two-way sync with Simplenote
-  - all actions logged and easily reviewed
-  - list note titles and keys
-  - search for notes using a Google style search pattern or Regular Expression
-  - dump note contents
-  - create a new note (via stdin or editor)
-  - import a note with raw json data (stdin or editor)
-  - edit a note (via editor)
-  - trash/untrash a note
-  - pin/unpin a note
-  - flag note as markdown or not
-  - view and edit note tags
-
-### Screenshots
-
-![sncli](docs/screenshots/screenshot1.png)
-![sncli](docs/screenshots/screenshot2.png)
-![sncli](docs/screenshots/screenshot3.png)
-![sncli](docs/screenshots/screenshot4.png)
-
-### HowTo
-
-```
-Usage:
- sncli [OPTIONS] [COMMAND] [COMMAND_ARGS]
-
- OPTIONS:
-  -h, --help                  - usage help
-  -v, --verbose               - verbose output
-  -n, --nosync                - don't perform a server sync
-  -r, --regex                 - search string is a regular expression
-  -k <key>, --key=<key>       - note key
-  -t <title>, --title=<title> - title of note for create (cli mode)
-  -c <file>, --config=<file>  - config file to read from (defaults to ~/.snclirc)
-
- COMMANDS:
-  <none>                      - console gui mode when no command specified
-  sync                        - perform a full sync with the server
-  list [search_string]        - list notes (refined with search string)
-  export [search_string]      - export notes in JSON (refined with search string)
-  dump [search_string]        - dump notes (refined with search string)
-  create [-]                  - create a note ('-' content from stdin)
-  import [-]                  - import a note in JSON format ('-' JSON from stdin)
-  export                      - export a note in JSON format (specified by <key>)
-  dump                        - dump a note (specified by <key>)
-  edit [+line_number]         - edit a note (specified by <key>, optionally jump to line)
-  < trash | untrash >         - trash/untrash a note (specified by <key>)
-  < pin | unpin >             - pin/unpin a note (specified by <key>)
-  < markdown | unmarkdown >   - markdown/unmarkdown a note (specified by <key>)
-  tag get                     - retrieve the tags from a note (specified by <key>)
-  tag set <tags>              - set the tags for a note (specified by <key>)
-  tag add <tags>              - add tags to a note (specified by <key>)
-  tag rm <tags>               - remove tags from a note (specified by <key>)
+```text
+.agents/plugins/marketplace.json          Codex local marketplace entry
+.claude-plugin/marketplace.json           Claude Code local marketplace entry
+plugins/sncli/.codex-plugin/plugin.json   Codex plugin manifest
+plugins/sncli/.claude-plugin/plugin.json  Claude Code plugin manifest
+plugins/sncli/skills/sncli/SKILL.md       Shared agent workflow instructions
+plugins/sncli/commands/sncli.md           Claude Code /sncli command
 ```
 
-#### Configuration
+The Python package and console UI are still available from the same checkout.
+Use the plugin when you want an agent to operate your Simplenote notes; use
+plain `sncli` when you want the classic terminal or scripting interface.
 
-The current Simplenote API does not support oauth authentication so your
-Simplenote account information must live in the configuration file or in
-the `SN_USERNAME` and `SN_PASSWORD` environment variables.
-Please be sure to protect any file containing these secrets.
+## Quick Start
 
-The flow sncli uses for finding the config file is:
+Clone this repository and install the CLI runtime:
 
-1. Specified on the command line with `-c` or `--config`.
-2. If `SNCLIRC` environment variable is set, use that.
-3. Finally will pull from default location of `$HOME/.snclirc`.
-
-The following example `.snclirc` will get you going (using your account information):
-
+```bash
+git clone https://github.com/risingdream/sncli.git
+cd sncli
+python3 -m pip install -e .
+sncli --help
 ```
+
+Configure Simplenote credentials in `~/.snclirc`, or provide `SN_USERNAME` and
+`SN_PASSWORD` in the environment:
+
+```ini
 [sncli]
-cfg_sn_username = lebowski@thedude.com
-cfg_sn_password = nihilist
-```
-Or, if using environment variables, run `sncli` like this:
-``` shell
-SN_USERNAME=lebowski@thedude.com SN_PASSWORD=nihilist ./sncli
+cfg_sn_username = user@example.com
+cfg_sn_password = app-password-or-account-password
 ```
 
-Start sncli with no arguments which starts the console GUI mode. sncli with
-start sync'ing all your existing notes and you'll see log messages at the
-bottom of the console. You can view these log messages at any time by pressing
-the `l` key.
+Install the Codex plugin from the repository root:
 
-View the help by pressing `h`. Here you'll see all the keybinds and
-configuration items. The middle column shows the config name that can be used
-in your `.snclirc` to override the default setting.
-
-See example configuration file below for more notes.
-
-```
-[sncli]
-cfg_sn_username = lebowski@thedude.com
-cfg_sn_password = nihilist
-
-# as an alternate to cfg_sn_password you could use the following config item
-# any shell command can be used; its stdout is used for the password
-# trailing newlines are stripped for ease of use
-# note: if both password config are given, cfg_sn_password will be used
-cfg_sn_password_eval = gpg --quiet --for-your-eyes-only --no-tty --decrypt ~/.sncli-pass.gpg
-
-# see http://urwid.org/manual/userinput.html for examples of more key combinations
-kb_edit_note = space
-kb_page_down = ctrl f
-
-# note that values must not be quoted
-clr_note_focus_bg = light blue
-
-# if this editor config value is not provided, the $EDITOR env var will be used instead
-# warning: if neither $EDITOR or cfg_editor is set, it will be impossible to edit notes
-cfg_editor = nvim
-
-# alternatively, {fname} and/or {line} are substituted with the filename and
-# current line number in sncli's pager.
-# If {fname} isn't supplied, the filename is simply appended.
-# examples:
-cfg_editor = nvim {fname} +{line}
-cfg_editor = nano +{line}
-
-# this is also supported for the pager:
-cfg_pager = less -c +{line} -N {fname}
+```bash
+codex plugin marketplace add .
+codex plugin add sncli@personal
 ```
 
-#### Editing notes
+Install the Claude Code plugin from the repository root:
 
-The flow sncli uses for editing notes is:
-
-1. create temporary file
-2. load the note contents into it
-3. launch the editor with the file
-4. wait for the editor to exit
-5. load the file contents into the internal note
-
-As a result, the note doesn't get updated in sncli until the editor is closed.
-By default, the temporary file is created in the OS default tempdir (eg. `/tmp/`
-on Linux). This can be changed with the `cfg_tempdir` option. This may be useful
-to create temporary files on a persistent file system to avoid data loss. For
-example:
-
-```
-cfg_tempdir = /home/user/.sncli/tmp/
+```bash
+claude plugin marketplace add . --scope user
+claude plugin install sncli@sncli-local --scope user
 ```
 
-This directory must exist.
+Start a new Codex or Claude Code session after installation so plugin skills and
+commands are refreshed.
 
-Note that currently sncli does not clean up the tempfiles. This is to avoid the
-possibility of unrecoverable data loss in the case where sncli crashes between
-editing a note and saving or syncing the note. If using the OS default tempdir,
-these should be deleted upon reboot. If using a persistent tempdir, one should
-clean them up periodically to avoid too many files cluttering the system. For
-convenience, all tempfiles are created with the name prefix
-`sncli-temp-<timestamp>-`.
+## Windows Notes
 
+`sncli` is distributed as a Python command-line package. On Windows, Python
+creates a `sncli.exe` console-script shim during installation; the agent plugin
+does not need a separate native executable.
 
-#### Note Title Format
+From PowerShell:
 
-The format of each line in the note list is driven by the
-`cfg_format_note_title` config item. Various formatting tags are supported for
-dynamically building the title string. Each of these formatting tags supports
-a width specifier (decimal) and a left justification (-) like that supported
-by printf:
-
-```
-  %F - flags (fixed 5 char width)
-       X - needs sync
-       T - trashed
-       * - pinned
-       S - published/shared
-       m - markdown
-  %T - tags
-  %D - date
-  %N - title
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -e .
+sncli --help
+where.exe sncli
 ```
 
-The default note title format pushes the note tags to the far right of the
-terminal and left justifies the note title after the date and flags:
+The default Windows paths are:
 
-```
-cfg_format_note_title = '[%D] %F %-N %T'
-```
-
-Note that the `%D` date format is further defined by the strftime format
-specified in `cfg_format_strftime`.
-
-#### Colors
-
-sncli utilizes the Python [Uwrid](http://urwid.org) module to implement the
-console user interface.
-
-At this time, sncli does not yet support 256-color terminals and is limited to
-just 16-colors. Color names that can be specified in the `.snclirc` file are
-listed [here](http://urwid.org/manual/displayattributes.html#standard-foreground-colors).
-
-### Searching
-
-sncli supports two styles of search strings. First is a Google style search
-string and second is a Regular Expression.
-
-A Google style search string is a group of tokens (separated by spaces) with
-an implied *AND* between each token. This style search is case insensitive. For
-example:
-
-```
-/tag:tag1 tag:tag2 word1 "word2 word3" tag:tag3
+```text
+%USERPROFILE%\.snclirc
+%USERPROFILE%\.sncli
 ```
 
-Regular expression searching also supports the use of flags (currently only case-insensitive) by adding a final forward
-slash followed by the flags. The following example will do a case-insensitive search for `something`:
+The plugin marketplace commands are the same from the repository root.
 
-```
-(regex) /something/i
-```
+## Agent-Safe Usage
 
-### Creating from command line
+Agents should use explicit subcommands instead of launching bare `sncli`, which
+starts the interactive terminal UI.
 
-```
-# create a new note and open in editor
-sncli create
+Search cached notes:
 
-# create a new note with contents of stdin
-echo 'hi' | sncli create -
+```bash
+sncli -n list "query"
 ```
 
-### Importing
+View a note after confirming its key from `list` output:
 
-sncli can import notes from raw json data (via stdin or editor). For example:
-
-```
-echo '{"tags":["testing","new"],"content":"New note!"}' | sncli import -
+```bash
+sncli -k <key> dump
 ```
 
-Allowed fields are `content`, `tags`, `systemTags`, `modificationDate`, `creationDate`, and `deleted`.
+Create a note non-interactively:
 
-### Exporting
-
-sncli can export notes as json data to stdout. Example:
-
-```
-# export a single note by id
-sncli -k somekeyid export
-
-# export all notes
-sncli export
-
-# export notes matching search string
-sncli [-r] export some search keywords or regex
+```bash
+printf '%s\n' "# Title" "" "Body text" | sncli create -
+sncli sync
+sncli -n list "Title"
+sncli -k <key-from-list> tag add project notes
+sncli sync
 ```
 
-Note that sncli still stores all the notes data in the directory specified by
-`cfg_db_path`, so for easy backups, it may be easier/quicker to simply backup
-this entire directory.
+Update an existing note non-interactively:
 
-### Tags
-
-Note tags can be modified directly from the command line. Example:
-
-```
-# Retrieve note tags, as one comma-separated string (e.g. "tag1,tag2")
-sncli -k somekeyid tag get                  # Returns "tag1,tag2"
-
-# Add a tag to a note, if it doesn't already have it
-sncli -k somekeyid tag add "tag3"           # Now tagged as "tag1,tag2,tag3"
-
-# Remove a tag from a note
-sncli -k somekeyid tag rm "tag2"            # Now tagged as "tag1,tag3"
-
-# Overwrite all of the tags for a note
-sncli -k somekeyid tag set "tag2,tag4"      # Now tagged as "tag2,tag4"
+```bash
+sncli -n list "query"
+sncli -n -k <key> export | jq -r '.content' > /tmp/sncli-edit.md
+# update /tmp/sncli-edit.md
+EDITOR="cp /tmp/sncli-edit.md" sncli -k <key> edit
+sncli -k <key> tag add project notes
+sncli sync
 ```
 
-Note that in SimpleNote, tags are case-insensitive, so "TAG2", "tag2", and 
-"tAg2" are interpreted as the same and will all be converted to lowercase.
+Always confirm note keys from `sncli list` output. After create, edit, trash,
+untrash, pin, markdown, or tag operations, run `sncli sync` before relying on a
+follow-up read.
 
+## Classic CLI
 
-### Tricks
+The original `sncli` command-line and console GUI behavior is preserved.
+For the released CLI package only, install with `pip3 install sncli`.
 
-I personally store a lot of my notes in
-[Votl/VimOutliner](https://github.com/insanum/votl) format. Specific to Vim, I
-put a modeline at the end of these notes (note that Emacs also supports
-modelines):
-
-```
-; vim:ft=votl
+```text
+sncli [OPTIONS] [COMMAND] [COMMAND_ARGS]
 ```
 
-Now when I edit this note Vim will automatically load the votl plugin. Lots of
-possibilities here...
+Common commands:
 
-_Note: more tips and tricks on the [GitHub wiki](https://github.com/insanum/sncli/wiki/Tips-and-Tricks)!_
-
-### Microsoft Windows support
-
-There is **partial** Windows support:
-
-* WSL and Cygwin versions of Python work
-* Native Windows support is limited:
-    * batch/command line like sync and view work
-    * UI interaction does not work BUT can be made to partially work via a monkey patch to Urwid (see https://github.com/urwid/urwid/issues/447)
-    * See https://github.com/insanum/sncli/issues/119 for details
-
-### Building and releasing
-
-First, bump the version in setup.py.
-Ensure python-build and twine are installed on your system.
-
-Run:
-
-```
-# activate venv
-pip install -r requirements-release.txt  # install build and twine packages
-python -m build  # build the source and built distributions, outputs to dist/
-twine upload dist/*  # Upload to pypi.  This may prompt for your pypi token.
+```text
+sync                        perform a full sync with the server
+list [search_string]        list notes
+export [search_string]      export notes as JSON
+dump [search_string]        dump note contents
+create [-]                  create a note, optionally from stdin
+import [-]                  import raw JSON note data
+edit [+line_number]         edit a note by key
+trash | untrash             trash or restore a note
+pin | unpin                 pin or unpin a note
+markdown | unmarkdown       toggle markdown system tag
+tag get|set|add|rm          manage note tags
 ```
 
-### Thanks
+Run `sncli --help` for the full command list. The classic terminal UI starts
+when `sncli` is run without a subcommand.
 
-This application pulls in and uses the
-[simplenote.py](https://github.com/mrtazz/simplenote.py) module by
-[mrtazz](https://github.com/mrtazz) and the
+## Documentation
+
+- `docs/plugins.rst` explains plugin installation, authentication, cache, sync,
+  Windows behavior, and validation in more detail.
+- `docs/install.rst` covers the Python package installation flow.
+- `docs/cl-usage.rst` covers command-line usage.
+- `docs/gui-usage.rst` covers the terminal UI.
+- `docs/configuration.rst` covers `.snclirc` options.
+- `docs/tips.rst` contains additional usage patterns.
+
+## Validation
+
+Validate plugin metadata and the CLI entry point from the repository root:
+
+```bash
+python3 ~/.codex/skills/.system/plugin-creator/scripts/validate_plugin.py plugins/sncli
+claude plugin validate plugins/sncli
+sncli --help
+```
+
+The Codex validator imports `PyYAML`. If the active Python environment does not
+provide it, run the validator from a temporary virtual environment that has
+`PyYAML` installed.
+
+## Limitations
+
+- The plugin is an agent packaging layer; it does not include an MCP server.
+- Simplenote network sync still requires valid credentials and network access.
+- Bare `sncli` starts the terminal GUI. Agent workflows should use explicit
+  subcommands unless the user asks for the GUI.
+- Native Windows terminal UI support remains limited by the underlying console
+  stack, but command-line workflows and plugin installation work through the
+  Python console-script shim.
+
+## Contributing
+
+Pull requests are welcome. Keep plugin changes focused on agent packaging,
+metadata, documentation, and safe CLI workflows unless you are intentionally
+changing the underlying Python client.
+
+For release builds, bump the version in `setup.py`, install
+`requirements-release.txt`, run `python -m build`, and upload with `twine`.
+
+## Credits
+
+This application pulls in and uses
+[simplenote.py](https://github.com/mrtazz/simplenote.py) by
+[mrtazz](https://github.com/mrtazz) and
 [notes_db.py](https://github.com/cpbotha/nvpy/blob/master/nvpy/notes_db.py)
-module from [nvpy](https://github.com/cpbotha/nvpy) by
+from [nvpy](https://github.com/cpbotha/nvpy) by
 [cpbotha](https://github.com/cpbotha).
-
