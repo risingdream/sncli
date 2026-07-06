@@ -5,6 +5,9 @@ Agent Plugins
 The plugin does not change the Python package or Simplenote protocol behavior.
 It provides metadata, marketplace entries, a shared skill, and a Claude Code
 slash command that instruct agents to call the existing ``sncli`` CLI safely.
+The public plugin boundary is local-only: the plugin does not store credentials,
+does not run a hosted service, and scopes the Claude Code slash command to
+``sncli`` invocations rather than arbitrary shell setup.
 
 Repository Layout
 *****************
@@ -88,7 +91,8 @@ Configuration
 *************
 
 ``sncli`` still uses its normal authentication and cache paths. The plugin does
-not store or request credentials.
+not store or request credentials. Review ``SECURITY.md`` before letting an agent
+operate private notes and ``PRIVACY.md`` for the local-storage and sync boundary.
 
 Config file lookup order:
 
@@ -100,26 +104,33 @@ The selected config file must exist. Credentials can be set in that file.
 ``SN_USERNAME`` and ``SN_PASSWORD`` are also used as defaults when the selected
 config file omits ``cfg_sn_username`` or ``cfg_sn_password``.
 
+Start from the placeholder-only example and keep the real file out of source
+control:
+
+.. code-block:: shell
+
+  cp .snclirc.example ~/.snclirc
+
 A minimal ``~/.snclirc`` looks like this:
 
 .. code-block:: ini
 
   [sncli]
-  cfg_sn_username = user@example.com
-  cfg_sn_password = app-password-or-account-password
+  cfg_sn_username = <simplenote-email>
+  cfg_sn_password = <app-password-or-account-password>
 
 On Windows, the default config and cache paths are:
 
 - ``%USERPROFILE%\.snclirc``
 - ``%USERPROFILE%\.sncli``
 
-PowerShell environment variables can be set for the current session:
+PowerShell environment variables can be set for the current session. Set
+``SN_USERNAME`` and ``SN_PASSWORD`` only when you intentionally want credentials
+in the process environment:
 
 .. code-block:: powershell
 
   $env:SNCLIRC = "$env:USERPROFILE\.snclirc"
-  $env:SN_USERNAME = "user@example.com"
-  $env:SN_PASSWORD = "app-password-or-account-password"
 
 If you do not want a plaintext password in the config file, use
 ``cfg_sn_password_eval`` with a local secret command such as ``gpg``. Protect any

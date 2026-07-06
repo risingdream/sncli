@@ -5,9 +5,13 @@ on:
   pull_request:
 
 jobs:
-  windows-console-script:
-    name: Windows console script and plugin metadata
-    runs-on: windows-latest
+  smoke:
+    name: ${{ matrix.os }} / Python 3.12
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
 
     steps:
       - name: Check out repository
@@ -18,23 +22,39 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install sncli
-        shell: pwsh
+      - name: Install sncli and test tooling
+        shell: bash
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
+          python -m pip install -r requirements-dev.txt
+          python -m pip install -r requirements-release.txt
           python -m pip install -e .
 
-      - name: Verify Windows console script
-        shell: pwsh
+      - name: Verify console script
+        shell: bash
         run: |
-          where.exe sncli
           sncli --help
 
-      - name: Validate plugin JSON files
-        shell: pwsh
+      - name: Compile Python modules
+        shell: bash
         run: |
-          python -m json.tool .agents/plugins/marketplace.json | Out-Null
-          python -m json.tool .claude-plugin/marketplace.json | Out-Null
-          python -m json.tool plugins/sncli/.codex-plugin/plugin.json | Out-Null
-          python -m json.tool plugins/sncli/.claude-plugin/plugin.json | Out-Null
+          python -m compileall simplenote_cli
+
+      - name: Run tests
+        shell: bash
+        run: |
+          python -m pytest -q
+
+      - name: Validate plugin JSON files
+        shell: bash
+        run: |
+          python -m json.tool .agents/plugins/marketplace.json >/dev/null
+          python -m json.tool .claude-plugin/marketplace.json >/dev/null
+          python -m json.tool plugins/sncli/.codex-plugin/plugin.json >/dev/null
+          python -m json.tool plugins/sncli/.claude-plugin/plugin.json >/dev/null
+
+      - name: Build package
+        shell: bash
+        run: |
+          python -m build

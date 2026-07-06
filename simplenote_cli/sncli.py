@@ -1429,7 +1429,8 @@ def main(argv=sys.argv[1:]):
             try:
                 line = int(args[1][1:])
             except ValueError:
-                self.log('ERROR: Invalid argument for line to jump to')
+                print('ERROR: Invalid argument for line to jump to')
+                sys.exit(1)
 
         sn = sncli_start()
         sn.cli_note_edit(key, line)

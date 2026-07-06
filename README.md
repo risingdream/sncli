@@ -10,6 +10,12 @@ store credentials. It adds agent-facing metadata and workflow instructions so an
 installed agent can safely search, create, update, tag, and sync Simplenote
 notes through the normal `sncli` CLI.
 
+Public plugin users should review `SECURITY.md` and `PRIVACY.md` before letting
+an agent access private notes. The plugin is local-only: credentials stay in the
+normal `sncli` configuration or user-provided environment variables, and the
+Claude Code slash command is scoped to `sncli` invocations instead of arbitrary
+shell setup.
+
 ## What Is Included
 
 ```text
@@ -37,13 +43,21 @@ sncli --help
 ```
 
 Configure Simplenote credentials in `~/.snclirc`, or provide `SN_USERNAME` and
-`SN_PASSWORD` in the environment:
+`SN_PASSWORD` in the environment. Start from the placeholder example and do not
+commit the real file:
+
+```bash
+cp .snclirc.example ~/.snclirc
+```
 
 ```ini
 [sncli]
-cfg_sn_username = user@example.com
-cfg_sn_password = app-password-or-account-password
+cfg_sn_username = <simplenote-email>
+cfg_sn_password = <app-password-or-account-password>
 ```
+
+See `SECURITY.md` for credential handling rules and `PRIVACY.md` for what stays
+local versus what is sent to Simplenote during sync.
 
 Install the Codex plugin from the repository root:
 
@@ -160,6 +174,11 @@ when `sncli` is run without a subcommand.
 
 ## Documentation
 
+- `SECURITY.md` covers credential boundaries, `.snclirc`, environment variables,
+  `cfg_sn_password_eval`, logs, and agent-safe handling.
+- `PRIVACY.md` explains that the plugin has no hosted service or plugin-side
+  storage; Simplenote access happens through local `sncli` sync.
+- `.snclirc.example` provides a placeholder-only configuration template.
 - `docs/plugins.rst` explains plugin installation, authentication, cache, sync,
   Windows behavior, and validation in more detail.
 - `docs/install.rst` covers the Python package installation flow.

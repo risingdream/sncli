@@ -55,5 +55,6 @@ Use `sncli sync` after write operations before relying on a follow-up read.
 
 ## More Documentation
 
-See `../../README.md` for the repository overview and `../../docs/plugins.rst`
-for detailed plugin workflows.
+See `../../README.md` for the repository overview, `../../docs/plugins.rst` for
+detailed plugin workflows, `../../SECURITY.md` for credential handling, and
+`../../PRIVACY.md` for the local sync and storage boundary.
