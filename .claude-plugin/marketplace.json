@@ -1,0 +1,21 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "sncli-local",
+  "description": "Local Claude Code marketplace for the sncli Simplenote plugin.",
+  "owner": {
+    "name": "sncli maintainers"
+  },
+  "plugins": [
+    {
+      "name": "sncli",
+      "description": "Use the sncli command-line client to read, write, tag, and sync Simplenote notes.",
+      "version": "0.1.0",
+      "author": {
+        "name": "sncli maintainers"
+      },
+      "source": "./plugins/sncli",
+      "category": "productivity",
+      "homepage": "https://github.com/risingdream/sncli/blob/master/docs/plugins.rst"
+    }
+  ]
+}

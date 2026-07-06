@@ -9,5 +9,6 @@ sncli docs
   cl-usage
   gui-usage
   configuration
+  plugins
   tips
   images

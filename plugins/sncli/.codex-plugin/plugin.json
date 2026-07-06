@@ -1,0 +1,37 @@
+{
+  "name": "sncli",
+  "version": "0.1.0",
+  "description": "Use the sncli command-line client from Codex to read, write, tag, and sync Simplenote notes.",
+  "author": {
+    "name": "sncli maintainers",
+    "url": "https://github.com/risingdream/sncli"
+  },
+  "homepage": "https://github.com/risingdream/sncli/blob/master/docs/plugins.rst",
+  "repository": "https://github.com/risingdream/sncli",
+  "license": "MIT",
+  "keywords": [
+    "simplenote",
+    "notes",
+    "cli",
+    "productivity",
+    "codex"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "sncli",
+    "shortDescription": "Manage Simplenote notes with sncli.",
+    "longDescription": "Adds agent instructions for using the existing sncli command-line client safely from Codex, including non-interactive note creation, updates, tagging, authentication, cache, and sync workflows.",
+    "developerName": "sncli maintainers",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write",
+      "Shell"
+    ],
+    "defaultPrompt": [
+      "Search my Simplenote notes with sncli.",
+      "Save this as a tagged Simplenote note.",
+      "Update an existing Simplenote note safely."
+    ]
+  }
+}

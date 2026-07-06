@@ -1,0 +1,19 @@
+{
+  "name": "sncli",
+  "version": "0.1.0",
+  "description": "Use the sncli command-line client from Claude Code to read, write, tag, and sync Simplenote notes.",
+  "author": {
+    "name": "sncli maintainers",
+    "url": "https://github.com/risingdream/sncli"
+  },
+  "homepage": "https://github.com/risingdream/sncli/blob/master/docs/plugins.rst",
+  "repository": "https://github.com/risingdream/sncli",
+  "license": "MIT",
+  "keywords": [
+    "simplenote",
+    "notes",
+    "cli",
+    "productivity",
+    "claude-code"
+  ]
+}

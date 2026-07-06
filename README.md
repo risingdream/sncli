@@ -38,6 +38,23 @@ Check your OS distribution for installation packages.
     - docker build . -t sncli
     - docker run --rm -it -v /tmp:/tmp -v "$HOME/.sncli/:/root/.sncli/" -v "$HOME/.snclirc:/root/.snclirc" sncli
 
+### Agent plugin distribution
+
+This repository includes a local agent plugin bundle under `plugins/sncli/` for
+Codex and Claude Code. The bundle keeps the existing `sncli` CLI as the runtime
+entry point and adds agent metadata, a shared skill, and installation
+marketplace files.
+
+* Codex:
+  - `codex plugin marketplace add .`
+  - `codex plugin add sncli@personal`
+* Claude Code:
+  - `claude plugin marketplace add . --scope user`
+  - `claude plugin install sncli@sncli-local --scope user`
+
+See `docs/plugins.rst` for authentication, local cache, sync, and
+non-interactive note update workflows.
+
 
 ### Features
 
